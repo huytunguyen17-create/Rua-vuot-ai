@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#4ec0ff" />
+  <title>Rùa Con Vượt Ải Thông Thái</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --white: #ffffff;
+      --off-white: #fafcff;
+      --black: #161c2a;
+      --gold: #ffd22a;
+      --gold-dark: #d4940c;
+      --orange: #ff8a24;
+      --orange-dark: #c4560e;
+      --crimson: #ee4454;
+      --crimson-dark: #a81e2c;
+      --blue: #2e8af2;
+      --blue-dark: #1858ae;
+      --green: #2cc660;
+      --green-dark: #16883e;
+      --purple: #9c52e8;
+      --purple-dark: #662aa8;
+      --pink: #f86ca2;
+      --pink-dark: #bc386c;
+      --teal: #1cae98;
+      --teal-dark: #107262;
+      --indigo: #4e5ce0;
+      --indigo-dark: #2e38a2;
+      --yellow-soft: #fff9d6;
+      --cream: #fff6e4;
+      --gray: #747e8c;
+      --gray-dark: #4a5260;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+      background: #58c0ff;
+      color: var(--black);
+      touch-action: manipulation;
+    }
+
+    /* Fullscreen Canvas Background */
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+
+    /* UI Layer */
+    .ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+      padding: env(safe-area-inset-top, 10px) env(safe-area-inset-right, 10px) env(safe-area-inset-bottom, 10px) env(safe-area-inset-left, 10px);
+    }
+
+    .ui-layer > * {
+      pointer-events: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Pill Buttons */
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: clamp(13px, 2.2vw, 15px);
+      padding: 9px 15px;
+      border-radius: 14px;
+      border: 2.5px solid var(--black);
+      color: var(--white);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+      box-shadow: 0 4px 0 var(--shadow-col, #333);
+      text-decoration: none;
+      min-height: 40px;
+      touch-action: manipulation;
+    }
+
+    .pill-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--shadow-col, #333);
+    }
+
+    .pill-btn.white {
+      background: var(--white);
+      color: var(--blue-dark);
+      --shadow-col: var(--gray);
+    }
+
+    .pill-btn.green {
+      background: var(--green);
+      --shadow-col: var(--green-dark);
+    }
+
+    .pill-btn.blue {
+      background: var(--blue);
+      --shadow-col: var(--blue-dark);
+    }
+
+    .pill-btn.gray {
+      background: var(--gray);
+      --shadow-col: var(--gray-dark);
+    }
+
+    .pill-btn.orange {
+      background: var(--orange);
+      --shadow-col: var(--orange-dark);
+    }
+
+    /* Top Bar / HUD */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px 4px;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hud-badge {
+      background: var(--white);
+      border: 2.5px solid var(--black);
+      border-radius: 13px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: clamp(12px, 2.2vw, 15px);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-badge.soft {
+      background: var(--yellow-soft);
+      border-color: var(--orange);
+      color: var(--orange-dark);
+    }
+
+    .hud-badge.score {
+      background: var(--yellow-soft);
+      border-color: var(--blue);
+      color: var(--blue-dark);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .progress-wrap {
+      width: calc(100% - 24px);
+      max-width: 680px;
+      margin: 4px 12px 0;
+      height: 11px;
+      background: var(--white);
+      border: 2px solid var(--black);
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--blue);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Screen Containers (Scrollable cleanly on tiny screens) */
+    .screen-overlay {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 14px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .hero-title {
+      font-size: clamp(24px, 5.5vw, 44px);
+      font-weight: 900;
+      color: #125c2c;
+      text-align: center;
+      line-height: 1.15;
+      text-shadow: 0 3px 0 #ffffff, 0 5px 12px rgba(255,255,255,0.65);
+      margin: 0 0 6px;
+    }
+
+    .hero-sub {
+      font-size: clamp(14px, 3vw, 20px);
+      font-weight: 800;
+      color: var(--blue-dark);
+      text-align: center;
+      margin: 0 0 18px;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.85);
+    }
+
+    /* Age Selection Cards */
+    .age-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      width: 100%;
+      max-width: 820px;
+    }
+
+    @media (max-width: 640px) {
+      .age-grid {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+        gap: 14px;
+      }
+    }
+
+    .age-card {
+      position: relative;
+      border-radius: 26px;
+      border: 4px solid var(--black);
+      padding: 22px 20px;
+      color: var(--white);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      text-align: left;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .age-card::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: 10px;
+      right: 10px;
+      height: 36%;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.18);
+      pointer-events: none;
+    }
+
+    .age-card:active {
+      transform: translateY(5px) scale(0.985);
+    }
+
+    .age-card.orange {
+      background: var(--orange);
+      box-shadow: 0 8px 0 var(--orange-dark);
+    }
+
+    .age-card.orange:active {
+      box-shadow: 0 3px 0 var(--orange-dark);
+    }
+
+    .age-card.blue {
+      background: var(--blue);
+      box-shadow: 0 8px 0 var(--blue-dark);
+    }
+
+    .age-card.blue:active {
+      box-shadow: 0 3px 0 var(--blue-dark);
+    }
+
+    .age-card h2 {
+      margin: 0 0 4px;
+      font-size: clamp(24px, 4.5vw, 34px);
+      font-weight: 900;
+      text-align: center;
+      position: relative;
+    }
+
+    .age-card .age-desc {
+      text-align: center;
+      font-size: clamp(13px, 2.6vw, 16px);
+      font-weight: 700;
+      color: var(--yellow-soft);
+      margin: 0 0 14px;
+      position: relative;
+    }
+
+    .age-card ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: clamp(13px, 2.5vw, 16px);
+      font-weight: 700;
+      position: relative;
+    }
+
+    .age-card li::before {
+      content: "★ ";
+      color: var(--gold);
+    }
+
+    /* Topics Grid */
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+      max-width: 980px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .topic-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 560px;
+        gap: 12px;
+      }
+    }
+
+    .topic-card {
+      position: relative;
+      border-radius: 22px;
+      border: 3px solid var(--black);
+      padding: 16px 12px 14px;
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--t-dark);
+      background: var(--t-col);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .topic-card::before {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 8px;
+      right: 8px;
+      height: 34%;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.2);
+      pointer-events: none;
+    }
+
+    .topic-card:active {
+      transform: translateY(4px) scale(0.98);
+      box-shadow: 0 2px 0 var(--t-dark);
+    }
+
+    .topic-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 2.5px solid var(--t-dark);
+      color: var(--t-col);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      margin-bottom: 8px;
+      position: relative;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.12);
+    }
+
+    .topic-name {
+      font-weight: 900;
+      font-size: clamp(15px, 2.8vw, 19px);
+      margin-bottom: 3px;
+      position: relative;
+    }
+
+    .topic-desc {
+      font-size: clamp(11.5px, 2.1vw, 13px);
+      font-weight: 700;
+      color: var(--yellow-soft);
+      margin-bottom: 6px;
+      position: relative;
+    }
+
+    .topic-meta {
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(0,0,0,0.18);
+      padding: 2px 9px;
+      border-radius: 999px;
+      position: relative;
+    }
+
+    /* Question Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 26, 46, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 25;
+      pointer-events: auto;
+    }
+
+    .question-card {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      background: var(--cream);
+      border: 5px solid var(--card-col, var(--blue));
+      border-radius: 28px;
+      padding: 36px 22px 22px;
+      box-shadow: 0 10px 0 var(--card-dark, var(--blue-dark)), 0 18px 36px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-8px); }
+      80% { transform: translateX(8px); }
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+    }
+
+    .q-tag {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card-col, var(--blue));
+      color: var(--white);
+      border: 3px solid var(--black);
+      border-radius: 999px;
+      padding: 6px 20px;
+      font-weight: 800;
+      font-size: clamp(12.5px, 2.5vw, 15px);
+      white-space: nowrap;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+    }
+
+    .q-visual {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 4px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px auto 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      flex-shrink: 0;
+    }
+
+    .q-visual svg {
+      width: 82px;
+      height: 82px;
+      display: block;
+    }
+
+    .q-text {
+      font-size: clamp(18px, 3.6vw, 25px);
+      font-weight: 900;
+      text-align: center;
+      color: var(--black);
+      line-height: 1.3;
+      margin: 0 0 16px;
+    }
+
+    .options-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      border-radius: 18px;
+      border: 3px solid var(--black);
+      background: var(--opt-col, var(--blue));
+      box-shadow: 0 5px 0 var(--opt-dark, var(--blue-dark));
+      color: var(--white);
+      font-family: inherit;
+      font-size: clamp(17px, 3.4vw, 22px);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+      min-height: 58px;
+      touch-action: manipulation;
+    }
+
+    .opt-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--opt-dark, var(--blue-dark));
+    }
+
+    .opt-btn.correct {
+      background: #26e06c !important;
+      --opt-dark: var(--green-dark) !important;
+      box-shadow: 0 5px 0 var(--green-dark) !important;
+      transform: scale(1.02);
+    }
+
+    .opt-btn.wrong {
+      background: var(--crimson) !important;
+      --opt-dark: var(--crimson-dark) !important;
+      box-shadow: 0 5px 0 var(--crimson-dark) !important;
+    }
+
+    .opt-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--white);
+      color: var(--opt-col, var(--blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .opt-label {
+      flex: 1;
+      text-align: center;
+      padding-right: 30px;
+    }
+
+    .q-feedback {
+      margin-top: 12px;
+      font-weight: 900;
+      font-size: clamp(15px, 3vw, 19px);
+      min-height: 26px;
+      text-align: center;
+    }
+
+    .q-feedback.ok { color: var(--green-dark); }
+    .q-feedback.err { color: var(--crimson); }
+
+    /* Stage Clear / Victory Panel */
+    .result-panel {
+      width: 100%;
+      max-width: 560px;
+      background: var(--off-white);
+      border: 5px solid var(--orange-dark);
+      border-radius: 28px;
+      padding: 28px 22px;
+      box-shadow: 0 9px 0 var(--gray-dark);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .result-panel h2 {
+      margin: 0;
+      font-size: clamp(24px, 5vw, 34px);
+      font-weight: 900;
+    }
+
+    .result-panel p {
+      margin: 0;
+      font-size: clamp(16px, 3.2vw, 22px);
+      font-weight: 800;
+    }
+
+    .result-actions {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .result-actions .pill-btn {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: clamp(16px, 3vw, 19px);
+      min-height: 52px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Nền thế giới Canvas toàn màn hình -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Lớp Giao diện UI -->
+  <div class="ui-layer">
+    <!-- Thanh HUD trên cùng -->
+    <div class="top-bar">
+      <div class="hud-stats" id="hudStats">
+        <div class="hud-badge hidden" id="hudTopic">Toán học (4-6) • Ải 1/6</div>
+        <div class="hud-badge soft hidden" id="hudQ">Câu 1/10</div>
+        <div class="hud-badge score hidden" id="hudScore">Điểm: 0 | ★0</div>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn white hidden" id="btnMenu">← Menu</button>
+        <button class="pill-btn green" id="btnSound">LOA</button>
+      </div>
+    </div>
+
+    <div class="progress-wrap hidden" id="progressWrap">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Màn hình 1: Chọn độ tuổi -->
+    <div class="screen-overlay" id="screenAge">
+      <h1 class="hero-title">RÙA CON VƯỢT ẢI THÔNG THÁI</h1>
+      <p class="hero-sub">Bước 1: Chọn độ tuổi của bé để bắt đầu hành trình</p>
+      <div class="age-grid">
+        <div class="age-card orange" data-age="4-6">
+          <h2>4 – 6 TUỔI</h2>
+          <div class="age-desc">Mầm non • Nhận biết bằng hình ảnh</div>
+          <ul>
+            <li>Nhiều hình minh họa sinh động</li>
+            <li>Chưa biết đọc vẫn chơi dễ dàng</li>
+            <li>Tiếng Anh nhìn hình chọn từ</li>
+          </ul>
+        </div>
+        <div class="age-card blue" data-age="6-10">
+          <h2>6 – 10 TUỔI</h2>
+          <div class="age-desc">Tiểu học • Tư duy & Kiến thức</div>
+          <ul>
+            <li>Nhân chia, tính biểu thức</li>
+            <li>Lịch sử, khoa học, văn & tiếng Anh</li>
+            <li>Kỹ năng sống & an toàn mạng</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Màn hình 2: Chọn 7 lĩnh vực -->
+    <div class="screen-overlay hidden" id="screenTopic">
+      <h1 class="hero-title" id="topicTitle">CHỌN LĨNH VỰC (7 MÔN)</h1>
+      <p class="hero-sub">Mỗi lĩnh vực gồm 6 ải tăng dần độ khó • Mỗi ải 10 câu hỏi</p>
+      <div class="topic-grid" id="topicGrid"></div>
+      <button class="pill-btn white" id="btnBackAge">← Đổi lại độ tuổi (Menu chính)</button>
+    </div>
+  </div>
+
+  <!-- Modal Câu hỏi -->
+  <div class="modal-backdrop hidden" id="modalQuestion">
+    <div class="question-card" id="questionCard">
+      <div class="q-tag" id="qTag">Toán học • Ải 1 • Câu 1/10</div>
+      <div class="q-visual hidden" id="qVisual"></div>
+      <h3 class="q-text" id="qText">Câu hỏi...</h3>
+      <div class="options-list" id="optionsList"></div>
+      <div class="q-feedback" id="qFeedback"></div>
+    </div>
+  </div>
+
+  <!-- Modal Hoàn thành ải / Phá đảo -->
+  <div class="modal-backdrop hidden" id="modalOverlay">
+    <div class="result-panel" id="resultPanel">
+      <h2 id="ovTitle">HOÀN THÀNH ẢI 1/6!</h2>
+      <p id="ovSub">Điểm hiện tại: 0 | Ngôi sao: 0 ★</p>
+      <div class="result-actions">
+        <button class="pill-btn green" id="ovPrimaryBtn">VÀO ẢI 2</button>
+        <button class="pill-btn blue" id="ovMenuBtn">← Quay lại Menu chính</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. ÂM THANH SFX (WEB AUDIO API - KHÔNG CÓ GIỌNG NÓI / TTS)
+      // ============================================================
+      class SoundFX {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+        ensureCtx() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        playTone(freq, dur, vol = 0.16, startOffset = 0) {
+          if (!this.enabled) return;
+          this.ensureCtx();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + startOffset;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+        playArpeggio(freqs, durs, vol = 0.16) {
+          if (!this.enabled) return;
+          let t = 0;
+          for (let i = 0; i < freqs.length; i++) {
+            this.playTone(freqs[i], durs[i], vol, t);
+            t += durs[i] * 0.85;
+          }
+        }
+        play(name) {
+          if (!this.enabled) return;
+          if (name === 'click') this.playTone(700, 0.05, 0.12);
+          else if (name === 'correct') this.playArpeggio([523.25, 659.25, 783.99, 1046.5], [0.08, 0.08, 0.08, 0.24], 0.16);
+          else if (name === 'wrong') this.playArpeggio([311.13, 246.94], [0.11, 0.18], 0.14);
+          else if (name === 'gate') this.playArpeggio([392.0, 523.25, 659.25], [0.06, 0.06, 0.12], 0.13);
+          else if (name === 'win') this.playArpeggio([523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5], [0.08, 0.08, 0.08, 0.13, 0.08, 0.34], 0.18);
+        }
+      }
+      const SFX = new SoundFX();
+
+      // ============================================================
+      // 2. DỮ LIỆU 7 LĨNH VỰC, 6 CHỦ ĐỀ ẢI & NGÂN HÀNG CÂU HỎI
+      // ============================================================
+      const TOPICS = [
+        { id: 'toan', name: 'Toán học', color: '#2e8af2', dark: '#1858ae', icon: '123', desc: 'Đếm hình & cộng trừ' },
+        { id: 'van', name: 'Văn - Tiếng Việt', color: '#f86ca2', dark: '#bc386c', icon: 'ABC', desc: 'Nhận biết âm & vần' },
+        { id: 'su', name: 'Lịch sử', color: '#ff8a24', dark: '#c4560e', icon: 'SỬ', desc: 'Cờ đỏ, Bác Hồ & Tết' },
+        { id: 'doisong', name: 'Đời sống', color: '#2cc660', dark: '#16883e', icon: 'NHÀ', desc: 'Đèn giao thông & đồ dùng' },
+        { id: 'khoahoc', name: 'Khoa học', color: '#9c52e8', dark: '#662aa8', icon: 'KH', desc: 'Con vật, màu sắc, tự nhiên' },
+        { id: 'kynang', name: 'Kỹ năng sống', color: '#1cae98', dark: '#107262', icon: 'KN', desc: 'An toàn & lễ phép' },
+        { id: 'tienganh', name: 'Tiếng Anh', color: '#4e5ce0', dark: '#2e38a2', icon: 'ENG', desc: 'Nhìn hình & chọn từ' }
+      ];
+
+      const STAGE_THEMES = [
+        { name: 'Khởi Đầu', skyTop: '#58c0ff', skyBot: '#d0f4ff', grass: '#4ec058', hill: '#70d472' },
+        { name: 'Vườn Nắng', skyTop: '#ffb26c', skyBot: '#fff0ca', grass: '#70c04a', hill: '#92d264' },
+        { name: 'Đồi Xanh', skyTop: '#48d0c0', skyBot: '#ccf8f2', grass: '#3eb074', hill: '#62ca92' },
+        { name: 'Hoàng Hôn', skyTop: '#f4847a', skyBot: '#ffdcbe', grass: '#80a844', hill: '#a0bc60' },
+        { name: 'Đêm Sao', skyTop: '#485cc0', skyBot: '#acb6f6', grass: '#369470', hill: '#52a888' },
+        { name: 'Lâu Đài Vàng', skyTop: '#8060e2', skyBot: '#e8d4ff', grass: '#4eb08a', hill: '#70caa6' }
+      ];
+
+      const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function makeQ(q, opts, ansIdx, visual = null) {
+        const correctText = opts[ansIdx];
+        const shuffled = shuffle(opts);
+        return { q, opts: shuffled, ans: shuffled.indexOf(correctText), visual };
+      }
+
+      function genMathQuestions(ageGroup, stageNum, count = 10) {
+        const qs = [];
+        for (let i = 0; i < count; i++) {
+          let a, b, c, ans, qTxt, vis = null;
+          if (ageGroup === '4-6') {
+            if (stageNum <= 2) {
+              a = randInt(1, 3 + stageNum);
+              b = randInt(1, 2);
+              ans = a + b;
+              qTxt = `${a} quả táo + ${b} quả táo = mấy quả?`;
+              vis = 'apple';
+            } else if (stageNum <= 4) {
+              a = randInt(2, 5 + stageNum);
+              b = randInt(1, 3);
+              ans = a + b;
+              qTxt = `Đếm nào: ${a} + ${b} = ?`;
+              vis = 'star';
+            } else {
+              a = randInt(4, 9);
+              b = randInt(1, Math.min(4, a - 1));
+              ans = a - b;
+              qTxt = `Có ${a} ngôi sao, bớt ${b} còn mấy?`;
+              vis = 'star';
+            }
+          } else {
+            if (stageNum === 1) {
+              a = randInt(10, 35); b = randInt(8, 25); ans = a + b;
+              qTxt = `Tính: ${a} + ${b} = ?`;
+            } else if (stageNum === 2) {
+              a = randInt(25, 65); b = randInt(10, 24); ans = a - b;
+              qTxt = `Tính: ${a} - ${b} = ?`;
+            } else if (stageNum === 3) {
+              a = randInt(2, 9); b = randInt(2, 9); ans = a * b;
+              qTxt = `Phép nhân: ${a} × ${b} = ?`;
+            } else if (stageNum === 4) {
+              b = randInt(2, 9); ans = randInt(2, 9); a = b * ans;
+              qTxt = `Phép chia: ${a} : ${b} = ?`;
+            } else if (stageNum === 5) {
+              a = randInt(3, 9); b = randInt(2, 6); c = randInt(5, 20); ans = a * b + c;
+              qTxt = `Tính giá trị: ${a} × ${b} + ${c} = ?`;
+            } else {
+              a = randInt(4, 12); b = randInt(3, 9); c = randInt(2, 15); ans = a * b - c;
+              qTxt = `Thử thách: ${a} × ${b} - ${c} = ?`;
+            }
+          }
+          const wrongs = new Set();
+          while (wrongs.size < 2) {
+            const d = pick([-2, -1, 1, 2, 3]);
+            const w = ans + d;
+            if (w >= 0 && w !== ans) wrongs.add(w);
+          }
+          qs.push(makeQ(qTxt, [String(ans), ...Array.from(wrongs).map(String)], 0, vis));
+        }
+        return qs;
+      }
+
+      const STATIC_BANK = {
+        '4-6': {
+          van: [
+            ['Con gì kêu meo meo?', ['Con mèo', 'Con chó', 'Con cá'], 0, 'cat'],
+            ['Con gì hay sủa gâu gâu?', ['Con chó', 'Con mèo', 'Con rùa'], 0, 'dog'],
+            ['Đây là quả gì màu đỏ, vị ngọt?', ['Quả táo', 'Quả chuối', 'Con cá'], 0, 'apple'],
+            ['Quả gì cong cong màu vàng?', ['Quả chuối', 'Quả táo', 'Ngôi sao'], 0, 'banana'],
+            ['Đồ vật nào dùng để đọc truyện?', ['Quyển sách', 'Quả táo', 'Ông mặt trời'], 0, 'book'],
+            ['Chữ cái đầu tiên là chữ gì?', ['Chữ A', 'Chữ B', 'Chữ C'], 0, null],
+            ['Trái nghĩa với TO là gì?', ['Nhỏ', 'Cao', 'Dài'], 0, null],
+            ['Trái nghĩa với NÓNG là gì?', ['Lạnh', 'Ấm', 'Khô'], 0, null],
+            ['Con gì bơi dưới nước?', ['Con cá', 'Con mèo', 'Con chó'], 0, 'fish'],
+            ['Con gì có mai trên lưng?', ['Con rùa', 'Con mèo', 'Con chó'], 0, 'turtle']
+          ],
+          su: [
+            ['Lá cờ Việt Nam nền màu gì?', ['Màu đỏ', 'Màu xanh', 'Màu vàng'], 0, 'flag_vn'],
+            ['Ở giữa lá cờ Việt Nam có hình gì?', ['Ngôi sao vàng', 'Mặt trời', 'Quả táo'], 0, 'flag_vn'],
+            ['Ngôi sao trên lá cờ có mấy cánh?', ['5 cánh', '3 cánh', '4 cánh'], 0, 'star'],
+            ['Ngày Quốc khánh Việt Nam là?', ['2 tháng 9', '1 tháng 1', '10 tháng 3'], 0, 'flag_vn'],
+            ['Thủ đô của Việt Nam là?', ['Hà Nội', 'Nha Trang', 'Đà Lạt'], 0, 'flag_vn'],
+            ['Ai cưỡi ngựa sắt đánh giặc?', ['Thánh Gióng', 'Ông Mặt Trời', 'Bạn Rùa'], 0, null],
+            ['Bánh hình vuông ngày Tết là?', ['Bánh chưng', 'Bánh mì', 'Quả táo'], 0, null],
+            ['Bánh hình tròn ngày Tết là?', ['Bánh dày', 'Quả chuối', 'Quyển sách'], 0, null],
+            ['Ngày mùng 10 tháng 3 là lễ gì?', ['Giỗ Tổ Hùng Vương', 'Tết Trung Thu', 'Quốc khánh'], 0, null],
+            ['Bác Hồ kính yêu tên thật là?', ['Nguyễn Sinh Cung', 'Trần Quốc Tuấn', 'Lê Lợi'], 0, 'flag_vn']
+          ],
+          doisong: [
+            ['Đèn màu ĐỎ bé phải làm gì?', ['Dừng lại', 'Chạy nhanh', 'Đi tiếp'], 0, 'traffic_red'],
+            ['Đèn màu XANH bé được làm gì?', ['Đi qua', 'Dừng lại', 'Ngồi xuống'], 0, 'traffic_green'],
+            ['Trước khi ăn cơm bé làm gì?', ['Rửa tay sạch', 'Chơi đất', 'Đi ngủ'], 0, null],
+            ['Một ngày đánh răng mấy lần?', ['2 lần sáng - tối', 'Không đánh', '1 tuần 1 lần'], 0, null],
+            ['Bỏ rác vào đâu cho sạch?', ['Thùng rác', 'Ra đường', 'Gầm bàn'], 0, null],
+            ['Đi xe máy bé cần đội gì?', ['Mũ bảo hiểm', 'Mũ giấy', 'Khăn mặt'], 0, null],
+            ['Trời mưa đi học bé mang gì?', ['Áo mưa hoặc ô', 'Kính râm', 'Đồ chơi'], 0, null],
+            ['Phương tiện nào bay trên trời?', ['Máy bay', 'Xe đạp', 'Thuyền'], 0, null],
+            ['Ai là người chữa bệnh cho bé?', ['Bác sĩ', 'Bạn nhỏ', 'Chú gấu'], 0, null],
+            ['Bát và thìa dùng để làm gì?', ['Ăn cơm', 'Đọc sách', 'Chải tóc'], 0, null]
+          ],
+          khoahoc: [
+            ['Hình này có màu gì đây?', ['Màu đỏ', 'Màu xanh lá', 'Màu vàng'], 0, 'red'],
+            ['Hình này có màu gì đây?', ['Màu xanh dương', 'Màu đỏ', 'Màu vàng'], 0, 'blue'],
+            ['Hình này có màu gì đây?', ['Màu xanh lá', 'Màu đỏ', 'Màu xanh dương'], 0, 'green'],
+            ['Hình này có màu gì đây?', ['Màu vàng', 'Màu xanh dương', 'Màu đỏ'], 0, 'yellow'],
+            ['Cái gì tỏa sáng ban ngày?', ['Ông mặt trời', 'Con cá', 'Quyển sách'], 0, 'sun'],
+            ['Con cá sống ở đâu?', ['Dưới nước', 'Trên trời', 'Trong sách'], 0, 'fish'],
+            ['Ban đêm trên trời có gì lấp lánh?', ['Ngôi sao', 'Quả táo', 'Con chó'], 0, 'star'],
+            ['Cây xanh cần gì để lớn?', ['Nước và nắng', 'Kẹo ngọt', 'Đồ chơi'], 0, 'sun'],
+            ['Mắt của bé dùng để làm gì?', ['Nhìn', 'Nghe', 'Ngửi'], 0, null],
+            ['Tai của bé dùng để làm gì?', ['Nghe', 'Nhìn', 'Nếm'], 0, null]
+          ],
+          kynang: [
+            ['Người lớn cho quà bé nói gì?', ['Con cảm ơn ạ', 'Không thèm', 'Im lặng'], 0, null],
+            ['Lỡ làm bạn đau bé nói gì?', ['Mình xin lỗi', 'Kệ bạn', 'Cười lên'], 0, null],
+            ['Gặp ông bà bé nên làm gì?', ['Khoanh tay chào', 'Chạy đi', 'Quay mặt đi'], 0, null],
+            ['Có được nghịch ổ điện không?', ['Tuyệt đối không', 'Có', 'Thỉnh thoảng'], 0, 'traffic_red'],
+            ['Người lạ cho kẹo bé làm gì?', ['Từ chối, báo bố mẹ', 'Đi theo ngay', 'Nhận hết'], 0, null],
+            ['Chơi xong đồ chơi bé làm gì?', ['Cất gọn gàng', 'Vứt bừa ra', 'Để mẹ dọn'], 0, null],
+            ['Khi ho hoặc hắt hơi bé làm gì?', ['Che miệng lại', 'Ho vào bạn', 'Không làm gì'], 0, null],
+            ['Thấy bạn bị ngã bé làm gì?', ['Đỡ bạn dậy', 'Cười chê bạn', 'Bỏ đi'], 0, null],
+            ['Đèn đỏ thì bé làm gì?', ['Đứng yên chờ', 'Chạy qua đường', 'Nhảy lên'], 0, 'traffic_red'],
+            ['Đi học về bé nên làm gì?', ['Chào bố mẹ, rửa tay', 'Xem tivi ngay', 'Vứt cặp'], 0, null]
+          ],
+          tienganh: [
+            ['Nhìn hình và chọn từ tiếng Anh đúng:', ['Apple', 'Banana', 'Cat'], 0, 'apple'],
+            ['Nhìn hình và chọn từ tiếng Anh đúng:', ['Banana', 'Apple', 'Dog'], 0, 'banana'],
+            ['Nhìn hình và chọn từ tiếng Anh đúng:', ['Cat', 'Dog', 'Fish'], 0, 'cat'],
+            ['Nhìn hình và chọn từ tiếng Anh đúng:', ['Dog', 'Cat', 'Turtle'], 0, 'dog'],
+            ['Nhìn hình và chọn màu tiếng Anh:', ['Red', 'Blue', 'Yellow'], 0, 'red'],
+            ['Nhìn hình và chọn màu tiếng Anh:', ['Blue', 'Green', 'Red'], 0, 'blue'],
+            ['Nhìn hình và chọn màu tiếng Anh:', ['Green', 'Yellow', 'Blue'], 0, 'green'],
+            ['Nhìn hình và chọn màu tiếng Anh:', ['Yellow', 'Red', 'Green'], 0, 'yellow'],
+            ['Nhìn hình và chọn từ tiếng Anh đúng:', ['Turtle', 'Fish', 'Cat'], 0, 'turtle'],
+            ['Nhìn hình và chọn từ tiếng Anh đúng:', ['Book', 'Apple', 'Star'], 0, 'book'],
+            ['Nhìn hình và chọn từ tiếng Anh đúng:', ['Sun', 'Star', 'Fish'], 0, 'sun'],
+            ['Nhìn hình và chọn từ tiếng Anh đúng:', ['Star', 'Sun', 'Book'], 0, 'star'],
+            ['Nhìn hình và chọn từ tiếng Anh đúng:', ['Fish', 'Dog', 'Turtle'], 0, 'fish'],
+            ['Nhìn số và chọn tiếng Anh đúng:', ['One', 'Two', 'Three'], 0, 'one'],
+            ['Nhìn số và chọn tiếng Anh đúng:', ['Two', 'One', 'Three'], 0, 'two'],
+            ['Nhìn số và chọn tiếng Anh đúng:', ['Three', 'Two', 'One'], 0, 'three']
+          ]
+        },
+        '6-10': {
+          van: [
+            ['Từ nào dưới đây là danh từ?', ['Học sinh', 'Chạy nhảy', 'Xinh đẹp'], 0, null],
+            ['Từ nào dưới đây là động từ?', ['Viết bài', 'Quyển sách', 'Màu xanh'], 0, null],
+            ['Từ nào dưới đây là tính từ?', ['Dịu dàng', 'Cái bút', 'Đọc sách'], 0, null],
+            ['Câu "Hôm nay trời nắng đẹp." là câu gì?', ['Câu kể', 'Câu hỏi', 'Câu cảm'], 0, 'sun'],
+            ['Cặp từ nào là từ trái nghĩa?', ['Chăm chỉ - Lười biếng', 'Siêng năng - Chăm chỉ', 'To lớn - Khổng lồ'], 0, null],
+            ['Từ nào đồng nghĩa với "Đoàn kết"?', ['Gắn bó', 'Chia rẽ', 'Tranh giành'], 0, null],
+            ['Cuối câu hỏi ta dùng dấu gì?', ['Dấu chấm hỏi (?)', 'Dấu chấm (.)', 'Dấu phẩy (,)'], 0, null],
+            ['Câu "Mặt trời cười với bé" dùng biện pháp?', ['Nhân hóa', 'So sánh', 'Điệp từ'], 0, 'sun'],
+            ['Thành ngữ "Có công mài sắt..." vế sau là?', ['Có ngày nên kim', 'Có ngày thành vàng', 'Có ngày hết sắt'], 0, null],
+            ['Từ nào viết đúng chính tả?', ['Sạch sẽ', 'Xạch xẽ', 'Sạch xẽ'], 0, null]
+          ],
+          su: [
+            ['Hai Bà Trưng khởi nghĩa năm nào?', ['Năm 40', 'Năm 938', 'Năm 1010'], 0, 'flag_vn'],
+            ['Ai thắng quân Nam Hán năm 938?', ['Ngô Quyền', 'Lý Thường Kiệt', 'Quang Trung'], 0, null],
+            ['Lý Thái Tổ dời đô về Thăng Long năm nào?', ['Năm 1010', 'Năm 1288', 'Năm 1428'], 0, null],
+            ['Ai gắn liền với bài "Nam quốc sơn hà"?', ['Lý Thường Kiệt', 'Trần Hưng Đạo', 'Nguyễn Huệ'], 0, null],
+            ['Chiến thắng Điện Biên Phủ năm nào?', ['Năm 1954', 'Năm 1945', 'Năm 1975'], 0, 'flag_vn'],
+            ['Giải phóng miền Nam ngày nào?', ['30/4/1975', '2/9/1945', '19/5/1890'], 0, 'flag_vn'],
+            ['Nhà Trần mấy lần thắng Nguyên - Mông?', ['3 lần', '2 lần', '4 lần'], 0, null],
+            ['Quang Trung thắng quân Thanh dịp nào?', ['Tết Kỷ Dậu 1789', 'Tết Trung Thu', 'Mùa thu'], 0, null],
+            ['Khởi nghĩa Lam Sơn do ai lãnh đạo?', ['Lê Lợi', 'Đinh Bộ Lĩnh', 'Hai Bà Trưng'], 0, null],
+            ['Bác Hồ đọc Tuyên ngôn Độc lập ở đâu?', ['Quảng trường Ba Đình', 'Bến Nhà Rồng', 'Cố đô Huế'], 0, 'flag_vn']
+          ],
+          doisong: [
+            ['Lớn hơn phút và nhỏ hơn ngày là gì?', ['Giờ', 'Giây', 'Tháng'], 0, null],
+            ['Một năm thường có bao nhiêu ngày?', ['365 ngày', '300 ngày', '400 ngày'], 0, null],
+            ['Số điện thoại gọi cứu hỏa là?', ['114', '113', '115'], 0, null],
+            ['Số điện thoại gọi cảnh sát là?', ['113', '114', '115'], 0, null],
+            ['Số điện thoại gọi cấp cứu y tế là?', ['115', '113', '114'], 0, null],
+            ['Rác thải nhựa thuộc nhóm rác nào?', ['Rác tái chế', 'Rác hữu cơ', 'Bỏ xuống sông'], 0, null],
+            ['Tiền tệ chính thức của Việt Nam là?', ['Đồng (VND)', 'Đô la (USD)', 'Yên (JPY)'], 0, null],
+            ['Ngày Nhà giáo Việt Nam là ngày nào?', ['20 tháng 11', '26 tháng 3', '1 tháng 6'], 0, null],
+            ['Chất giúp tăng cơ và chiều cao?', ['Chất đạm (Protein)', 'Đường hóa học', 'Nước ngọt có ga'], 0, null],
+            ['Giờ Trái Đất kêu gọi làm gì?', ['Tắt đèn tiết kiệm điện', 'Bật hết điều hòa', 'Xả rác'], 0, null]
+          ],
+          khoahoc: [
+            ['Cơ quan nào bơm máu đi khắp cơ thể?', ['Tim', 'Phổi', 'Dạ dày'], 0, null],
+            ['Hành tinh nào gần Mặt Trời nhất?', ['Sao Thủy', 'Sao Hỏa', 'Trái Đất'], 0, 'sun'],
+            ['Trái Đất quay quanh Mặt Trời mất bao lâu?', ['1 năm', '1 ngày', '1 tháng'], 0, 'sun'],
+            ['Nước sôi ở nhiệt độ bao nhiêu?', ['100°C', '0°C', '50°C'], 0, null],
+            ['Nước đóng băng ở nhiệt độ bao nhiêu?', ['0°C', '10°C', '100°C'], 0, null],
+            ['Cây tạo thức ăn nhờ ánh sáng gọi là?', ['Quang hợp', 'Hô hấp', 'Bốc hơi'], 0, 'sun'],
+            ['Động vật có vú nào biết bay?', ['Con dơi', 'Chim bồ câu', 'Con bướm'], 0, null],
+            ['Âm thanh truyền nhanh nhất trong?', ['Chất rắn', 'Chất lỏng', 'Không khí'], 0, null],
+            ['Khí chiếm tỷ lệ lớn nhất trong không khí?', ['Nitơ (~78%)', 'Oxy (~21%)', 'CO2'], 0, null],
+            ['Vật dẫn điện tốt nhất trong các vật sau?', ['Kim loại đồng', 'Nhựa', 'Gỗ khô'], 0, null]
+          ],
+          kynang: [
+            ['Thấy cháy trong nhà cần làm gì trước?', ['Báo động & thoát ra ngoài', 'Chui vào tủ trốn', 'Tìm đồ chơi'], 0, null],
+            ['Qua ngã tư có đèn giao thông em làm gì?', ['Tuân theo đèn tín hiệu', 'Vượt đèn đỏ', 'Buông cả hai tay'], 0, 'traffic_red'],
+            ['Bị bắt nạt ở trường em nên làm gì?', ['Kể thầy cô, bố mẹ', 'Giấu kín', 'Đánh trả'], 0, null],
+            ['Có nên chia sẻ mật khẩu cho người lạ?', ['Tuyệt đối không', 'Có nếu họ khen', 'Đăng công khai'], 0, null],
+            ['Bị bỏng nhẹ nên làm gì ngay?', ['Xả nước mát sạch 15 phút', 'Bôi kem đánh răng', 'Chọc vỡ bóng nước'], 0, null],
+            ['Cách học hiệu quả ở nhà là?', ['Lập thời gian biểu', 'Vừa học vừa xem phim', 'Học dồn đêm muộn'], 0, null],
+            ['Khi làm việc nhóm cần thái độ nào?', ['Lắng nghe & chia sẻ', 'Chỉ theo ý mình', 'Không làm gì'], 0, null],
+            ['Dùng dao kéo thủ công xong nên?', ['Cất nơi an toàn', 'Để trên giường', 'Cầm chạy quanh'], 0, null],
+            ['Người lạ gõ cửa khi bố mẹ vắng nhà?', ['Không mở, gọi bố mẹ', 'Mở mời vào', 'Nói ở một mình'], 0, null],
+            ['Trú mưa giông ở đâu KHÔNG an toàn?', ['Dưới gốc cây to', 'Trong nhà kín', 'Trong ô tô đóng kín'], 0, null]
+          ],
+          tienganh: [
+            ['Nhìn hình và chọn từ tiếng Anh đúng:', ['Apple', 'Banana', 'Orange'], 0, 'apple'],
+            ['Nhìn hình và chọn từ tiếng Anh đúng:', ['Turtle', 'Rabbit', 'Lion'], 0, 'turtle'],
+            ['Nhìn hình và chọn từ tiếng Anh đúng:', ['Book', 'Pen', 'Bag'], 0, 'book'],
+            ['Chọn đáp án đúng: "I ... a student."', ['am', 'is', 'are'], 0, null],
+            ['Chọn đáp án đúng: "She ... my teacher."', ['is', 'am', 'are'], 0, null],
+            ['Từ trái nghĩa với "Happy" là?', ['Sad', 'Tall', 'Fast'], 0, null],
+            ['Từ trái nghĩa với "Big" là?', ['Small', 'Hot', 'New'], 0, null],
+            ['Chọn đáp án đúng: "They ... playing."', ['are', 'is', 'am'], 0, null],
+            ['Từ "Library" nghĩa là gì?', ['Thư viện', 'Bệnh viện', 'Siêu thị'], 0, 'book'],
+            ['Nhìn hình và chọn từ tiếng Anh đúng:', ['Sun', 'Moon', 'Star'], 0, 'sun']
+          ]
+        }
+      };
+
+      function buildStageQuestions(ageGroup, topicId, stageNum, count = 10) {
+        if (topicId === 'toan') return genMathQuestions(ageGroup, stageNum, count);
+        const pool = STATIC_BANK[ageGroup][topicId].slice();
+        const offset = ((stageNum - 1) * 3) % pool.length;
+        const ordered = pool.slice(offset).concat(pool.slice(0, offset));
+        const selected = [];
+        for (let i = 0; i < count; i++) {
+          const [qTxt, opts, ansIdx, vis] = ordered[i % ordered.length];
+          selected.push(makeQ(qTxt, opts, ansIdx, vis));
+        }
+        return shuffle(selected);
+      }
+
+      // ============================================================
+      // 3. HÌNH MINH HỌA TRỰC QUAN BẰNG SVG SẮC NÉT
+      // ============================================================
+      function getVisualSVG(key) {
+        const starPath = '50,10 61,36 90,38 68,56 75,84 50,69 25,84 32,56 10,38 39,36';
+        const icons = {
+          apple: `<svg viewBox="0 0 100 100"><rect x="46" y="14" width="8" height="18" rx="3" fill="#8a5630"/><ellipse cx="64" cy="22" rx="14" ry="8" transform="rotate(-22 64 22)" fill="#2cc660"/><circle cx="38" cy="56" r="24" fill="#e8343e"/><circle cx="62" cy="56" r="24" fill="#e8343e"/><circle cx="30" cy="46" r="6" fill="#fff" opacity="0.85"/></svg>`,
+          banana: `<svg viewBox="0 0 100 100"><path d="M22,26 C18,68 48,88 82,66 C74,60 44,62 34,26 Z" fill="#ffd22a" stroke="#d4940c" stroke-width="4" stroke-linejoin="round"/><path d="M22,26 L26,18" stroke="#8a5630" stroke-width="6" stroke-linecap="round"/></svg>`,
+          cat: `<svg viewBox="0 0 100 100"><polygon points="20,44 26,12 44,32" fill="#ff8a24"/><polygon points="80,44 74,12 56,32" fill="#ff8a24"/><circle cx="50" cy="56" r="30" fill="#ff8a24"/><circle cx="39" cy="50" r="5" fill="#161c2a"/><circle cx="61" cy="50" r="5" fill="#161c2a"/><polygon points="45,58 55,58 50,65" fill="#f86ca2"/><path d="M18,58 L34,56 M18,65 L34,63 M82,58 L66,56 M82,65 L66,63" stroke="#161c2a" stroke-width="3" stroke-linecap="round"/></svg>`,
+          dog: `<svg viewBox="0 0 100 100"><ellipse cx="22" cy="56" rx="11" ry="22" fill="#8a5630"/><ellipse cx="78" cy="56" rx="11" ry="22" fill="#8a5630"/><circle cx="50" cy="52" r="28" fill="#c48a56"/><circle cx="39" cy="46" r="5" fill="#161c2a"/><circle cx="61" cy="46" r="5" fill="#161c2a"/><ellipse cx="50" cy="60" rx="8" ry="6" fill="#161c2a"/></svg>`,
+          red: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#e8343e"/><circle cx="36" cy="36" r="9" fill="#fff" opacity="0.8"/></svg>`,
+          blue: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#2e8af2"/><circle cx="36" cy="36" r="9" fill="#fff" opacity="0.8"/></svg>`,
+          green: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#2cc660"/><circle cx="36" cy="36" r="9" fill="#fff" opacity="0.8"/></svg>`,
+          yellow: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#ffd22a"/><circle cx="36" cy="36" r="9" fill="#fff" opacity="0.8"/></svg>`,
+          turtle: `<svg viewBox="0 0 100 100"><ellipse cx="32" cy="70" rx="10" ry="7" fill="#6ad070" stroke="#161c2a" stroke-width="2.5"/><ellipse cx="56" cy="70" rx="10" ry="7" fill="#6ad070" stroke="#161c2a" stroke-width="2.5"/><circle cx="76" cy="52" r="15" fill="#6ad070" stroke="#161c2a" stroke-width="3"/><circle cx="81" cy="49" r="3" fill="#161c2a"/><ellipse cx="44" cy="52" rx="28" ry="20" fill="#309848" stroke="#161c2a" stroke-width="3"/><ellipse cx="40" cy="45" rx="16" ry="8" fill="#60ce70"/></svg>`,
+          book: `<svg viewBox="0 0 100 100"><rect x="18" y="20" width="64" height="60" rx="8" fill="#2e8af2" stroke="#161c2a" stroke-width="3"/><rect x="26" y="28" width="48" height="44" rx="4" fill="#fff"/><line x1="50" y1="28" x2="50" y2="72" stroke="#1858ae" stroke-width="4"/></svg>`,
+          sun: `<svg viewBox="0 0 100 100"><g stroke="#ff8a24" stroke-width="6" stroke-linecap="round"><line x1="50" y1="8" x2="50" y2="20"/><line x1="50" y1="80" x2="50" y2="92"/><line x1="8" y1="50" x2="20" y2="50"/><line x1="80" y1="50" x2="92" y2="50"/><line x1="20" y1="20" x2="29" y2="29"/><line x1="71" y1="71" x2="80" y2="80"/><line x1="80" y1="20" x2="71" y2="29"/><line x1="29" y1="71" x2="20" y2="80"/></g><circle cx="50" cy="50" r="24" fill="#ffd22a" stroke="#161c2a" stroke-width="2.5"/><circle cx="42" cy="46" r="3" fill="#161c2a"/><circle cx="58" cy="46" r="3" fill="#161c2a"/><path d="M42,56 Q50,64 58,56" fill="none" stroke="#161c2a" stroke-width="3" stroke-linecap="round"/></svg>`,
+          star: `<svg viewBox="0 0 100 100"><polygon points="${starPath}" fill="#ffd22a" stroke="#161c2a" stroke-width="3" stroke-linejoin="round"/></svg>`,
+          fish: `<svg viewBox="0 0 100 100"><polygon points="32,50 10,30 10,70" fill="#ff8a24"/><ellipse cx="56" cy="50" rx="30" ry="20" fill="#22cae0" stroke="#161c2a" stroke-width="3"/><circle cx="70" cy="45" r="6" fill="#fff"/><circle cx="72" cy="45" r="3" fill="#161c2a"/></svg>`,
+          one: `<svg viewBox="0 0 100 100"><text x="50" y="70" text-anchor="middle" font-size="68" font-weight="900" fill="#1858ae" font-family="Nunito,sans-serif">1</text></svg>`,
+          two: `<svg viewBox="0 0 100 100"><text x="50" y="70" text-anchor="middle" font-size="68" font-weight="900" fill="#16883e" font-family="Nunito,sans-serif">2</text></svg>`,
+          three: `<svg viewBox="0 0 100 100"><text x="50" y="70" text-anchor="middle" font-size="68" font-weight="900" fill="#c4560e" font-family="Nunito,sans-serif">3</text></svg>`,
+          traffic_red: `<svg viewBox="0 0 100 100"><rect x="32" y="10" width="36" height="80" rx="12" fill="#4a5260" stroke="#161c2a" stroke-width="3"/><circle cx="50" cy="28" r="10" fill="#e8343e"/><circle cx="50" cy="50" r="10" fill="#747e8c"/><circle cx="50" cy="72" r="10" fill="#747e8c"/></svg>`,
+          traffic_green: `<svg viewBox="0 0 100 100"><rect x="32" y="10" width="36" height="80" rx="12" fill="#4a5260" stroke="#161c2a" stroke-width="3"/><circle cx="50" cy="28" r="10" fill="#747e8c"/><circle cx="50" cy="50" r="10" fill="#747e8c"/><circle cx="50" cy="72" r="10" fill="#2cc660"/></svg>`,
+          flag_vn: `<svg viewBox="0 0 100 100"><rect x="10" y="24" width="80" height="52" rx="6" fill="#e8343e" stroke="#161c2a" stroke-width="2.5"/><polygon points="50,34 54,46 67,46 56,54 60,66 50,58 40,66 44,54 33,46 46,46" fill="#ffd22a"/></svg>`
+        };
+        return icons[key] || icons.star;
+      }
+
+      // ============================================================
+      // 4. DOM REFERENCES & GAME STATE
+      // ============================================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const screenAge = document.getElementById('screenAge');
+      const screenTopic = document.getElementById('screenTopic');
+      const topicTitle = document.getElementById('topicTitle');
+      const topicGrid = document.getElementById('topicGrid');
+
+      const hudTopic = document.getElementById('hudTopic');
+      const hudQ = document.getElementById('hudQ');
+      const hudScore = document.getElementById('hudScore');
+      const progressWrap = document.getElementById('progressWrap');
+      const progressFill = document.getElementById('progressFill');
+      const btnMenu = document.getElementById('btnMenu');
+      const btnSound = document.getElementById('btnSound');
+      const btnBackAge = document.getElementById('btnBackAge');
+
+      const modalQuestion = document.getElementById('modalQuestion');
+      const questionCard = document.getElementById('questionCard');
+      const qTag = document.getElementById('qTag');
+      const qVisual = document.getElementById('qVisual');
+      const qText = document.getElementById('qText');
+      const optionsList = document.getElementById('optionsList');
+      const qFeedback = document.getElementById('qFeedback');
+
+      const modalOverlay = document.getElementById('modalOverlay');
+      const resultPanel = document.getElementById('resultPanel');
+      const ovTitle = document.getElementById('ovTitle');
+      const ovSub = document.getElementById('ovSub');
+      const ovPrimaryBtn = document.getElementById('ovPrimaryBtn');
+      const ovMenuBtn = document.getElementById('ovMenuBtn');
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let groundY = H - 108;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        groundY = Math.max(H * 0.76, H - 115);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const state = {
+        mode: 'AGE_SELECT', // AGE_SELECT, TOPIC_SELECT, RUNNING, QUESTION, RESULT_FX, STAGE_CLEAR, VICTORY
+        ageGroup: '4-6',
+        topic: TOPICS[0],
+        stageNum: 1,
+        maxStages: 6,
+        score: 0,
+        stars: 0,
+        streak: 0,
+        camX: 0,
+        gates: [],
+        activeGate: null,
+        goalX: 0,
+        firstTry: true,
+        fxTimer: 0,
+        turtle: { x: 120, walkCycle: 0, speed: 5.5, happyTimer: 0 },
+        confetti: [],
+        praises: []
+      };
+
+      // ============================================================
+      // 5. HIỆU ỨNG PHÁO GIẤY & CHỮ KHEN
+      // ============================================================
+      function spawnConfetti(cx, cy, count = 55) {
+        const colors = ['#ffd22a', '#f86ca2', '#2cc660', '#2e8af2', '#ff8a24', '#9c52e8', '#22cae0'];
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 4 + Math.random() * 9;
+          state.confetti.push({
+            x: cx, y: cy,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - (2 + Math.random() * 4),
+            color: pick(colors),
+            life: 50 + Math.random() * 35,
+            size: 6 + Math.random() * 6,
+            shape: pick(['circle', 'star', 'rect'])
+          });
+        }
+      }
+
+      function spawnPraise(x, y, text, color) {
+        state.praises.push({ x, y, text, color, life: 70, maxLife: 70 });
+      }
+
+      // ============================================================
+      // 6. VẼ THẾ GIỚI CANVAS (SKY, SUN, CLOUDS, HILLS, GATES, TURTLE)
+      // ============================================================
+      function drawStarCanvas(cx, cy, outerR, innerR, fill, stroke = null) {
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const ang = (i * 36 - 90) * Math.PI / 180;
+          const rad = i % 2 === 0 ? outerR : innerR;
+          const px = cx + Math.cos(ang) * rad;
+          const py = cy + Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+
+      function drawTurtle(sx, baseY, moving) {
+        const t = state.turtle;
+        let jumpOff = 0;
+        if (t.happyTimer > 0) {
+          t.happyTimer--;
+          jumpOff = Math.abs(Math.sin(t.happyTimer * 0.25)) * 28;
+        } else if (moving) {
+          t.walkCycle += 0.22;
+          jumpOff = Math.abs(Math.sin(t.walkCycle)) * 4;
+        }
+        const sy = baseY - 28 - jumpOff;
+        const leg = moving ? Math.sin(t.walkCycle) * 7 : 0;
+
+        // Shadow
+        ctx.fillStyle = 'rgba(26, 72, 32, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(sx, baseY + 2, Math.max(18, 28 - jumpOff * 0.3), 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Legs
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#161c2a';
+        ctx.fillStyle = '#6ad070';
+        ctx.beginPath(); ctx.ellipse(sx - 13 + leg, sy + 19, 8.5, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(sx + 14 - leg, sy + 19, 8.5, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Shell
+        ctx.fillStyle = '#309848';
+        ctx.beginPath(); ctx.ellipse(sx, sy - 3, 27, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#60ce70';
+        ctx.beginPath(); ctx.ellipse(sx - 4, sy - 10, 16, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fce276';
+        ctx.beginPath(); ctx.ellipse(sx, sy + 12, 20, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = '#ffd22a';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(sx, sy - 3, 15, Math.PI * 0.1, Math.PI * 0.9); ctx.stroke();
+
+        // Head
+        const hx = sx + 26, hy = sy - 4;
+        ctx.strokeStyle = '#161c2a';
+        ctx.lineWidth = 2.5;
+        ctx.fillStyle = '#6ad070';
+        ctx.beginPath(); ctx.arc(hx, hy, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Eye
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(hx + 6, hy - 4, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#161c2a';
+        ctx.beginPath(); ctx.arc(hx + 8, hy - 4, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(hx + 7, hy - 6, 1.3, 0, Math.PI * 2); ctx.fill();
+
+        // Blush & Smile
+        ctx.fillStyle = '#f86ca2';
+        ctx.beginPath(); ctx.arc(hx + 2, hy + 4, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#161c2a';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(hx + 6, hy + 4, 4.5, 0.1, Math.PI - 0.1); ctx.stroke();
+      }
+
+      function drawRoundRect(x, y, w, h, r, fill, stroke, lw = 3) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lw;
+          ctx.stroke();
+        }
+      }
+
+      function renderCanvas(now) {
+        const th = (state.mode === 'AGE_SELECT' || state.mode === 'TOPIC_SELECT')
+          ? STAGE_THEMES[0]
+          : STAGE_THEMES[(state.stageNum - 1) % STAGE_THEMES.length];
+
+        // Sky gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, groundY);
+        grad.addColorStop(0, th.skyTop);
+        grad.addColorStop(1, th.skyBot);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, groundY + 10);
+
+        // Rotating Sun
+        const sunX = W - Math.min(110, W * 0.16);
+        const sunY = Math.min(125, H * 0.22);
+        const rot = now * 0.0007;
+        ctx.strokeStyle = '#ffd22a';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 12; i++) {
+          const ang = rot + i * (Math.PI / 6);
+          ctx.beginPath();
+          ctx.moveTo(sunX + Math.cos(ang) * 38, sunY + Math.sin(ang) * 38);
+          ctx.lineTo(sunX + Math.cos(ang) * 54, sunY + Math.sin(ang) * 54);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#ffd22a';
+        ctx.beginPath(); ctx.arc(sunX, sunY, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#161c2a';
+        ctx.beginPath(); ctx.arc(sunX - 10, sunY - 5, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sunX + 10, sunY - 5, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#161c2a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(sunX, sunY + 3, 11, 0.15, Math.PI - 0.15); ctx.stroke();
+
+        // Clouds
+        const cloudDrift = (state.mode === 'AGE_SELECT' || state.mode === 'TOPIC_SELECT')
+          ? now * 0.02
+          : state.camX * 0.18;
+        ctx.fillStyle = '#ffffff';
+        for (let i = 0; i < 5; i++) {
+          const cx = ((i * 270 - cloudDrift) % (W + 240) + (W + 240)) % (W + 240) - 120;
+          const cy = 62 + (i % 2) * 36;
+          ctx.beginPath(); ctx.ellipse(cx + 55, cy + 20, 56, 20, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(cx + 55, cy + 6, 32, 20, 0, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Parallax Hills
+        ctx.fillStyle = th.hill;
+        const hillStep = 280;
+        const hillOff = (state.camX * 0.32) % hillStep;
+        for (let i = -1; i <= Math.ceil(W / hillStep) + 1; i++) {
+          ctx.beginPath();
+          ctx.arc(i * hillStep - hillOff, groundY + 46, 170, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Ground
+        ctx.fillStyle = '#765030';
+        ctx.fillRect(0, groundY, W, H - groundY);
+        ctx.fillStyle = '#9c7048';
+        ctx.fillRect(0, groundY + 18, W, H - groundY);
+        ctx.fillStyle = th.grass;
+        ctx.fillRect(0, groundY, W, 24);
+
+        // World entities in gameplay modes
+        if (state.mode !== 'AGE_SELECT' && state.mode !== 'TOPIC_SELECT') {
+          // Goal Flag
+          const gx = state.goalX - state.camX;
+          if (gx > -100 && gx < W + 120) {
+            ctx.fillStyle = '#ffd22a';
+            ctx.fillRect(gx - 6, groundY - 134, 12, 134);
+            ctx.fillStyle = '#ee4454';
+            ctx.beginPath();
+            ctx.moveTo(gx + 6, groundY - 134);
+            ctx.lineTo(gx + 76, groundY - 108);
+            ctx.lineTo(gx + 6, groundY - 82);
+            ctx.closePath();
+            ctx.fill();
+            drawStarCanvas(gx + 32, groundY - 108, 12, 5.5, '#ffd22a');
+          }
+
+          // Gates
+          for (const g of state.gates) {
+            const sx = g.x - state.camX;
+            if (sx < -100 || sx > W + 100) continue;
+            if (g.cleared) g.openOffset = Math.min(148, g.openOffset + 6.5);
+            const bob = g.cleared ? 0 : Math.sin(now * 0.006 + g.x * 0.02) * 4;
+            const gy = groundY - 126 - g.openOffset + bob;
+
+            ctx.fillStyle = 'rgba(26, 72, 32, 0.35)';
+            ctx.beginPath(); ctx.ellipse(sx, groundY + 1, 32, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+            drawRoundRect(sx - 24, gy + 5, 54, 122, 15, state.topic.dark, null);
+            drawRoundRect(sx - 27, gy, 54, 122, 15, state.topic.color, '#161c2a', 3);
+            ctx.fillStyle = 'rgba(255,255,255,0.4)';
+            drawRoundRect(sx - 19, gy + 10, 9, 100, 4, 'rgba(255,255,255,0.55)', null);
+
+            ctx.fillStyle = '#fff';
+            ctx.font = '900 30px Nunito, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(g.cleared ? '✓' : String(g.qIndex + 1), sx, gy + 58);
+          }
+
+          // Turtle Hero
+          drawTurtle(state.turtle.x - state.camX, groundY, state.mode === 'RUNNING');
+        } else if (state.mode === 'AGE_SELECT') {
+          drawTurtle(W / 2, groundY, true);
+        }
+
+        // Confetti
+        for (let i = state.confetti.length - 1; i >= 0; i--) {
+          const c = state.confetti[i];
+          c.x += c.vx; c.y += c.vy; c.vy += 0.22; c.vx *= 0.985; c.life--;
+          if (c.life <= 0) { state.confetti.splice(i, 1); continue; }
+          ctx.fillStyle = c.color;
+          if (c.shape === 'star') drawStarCanvas(c.x, c.y, c.size, c.size * 0.45, c.color);
+          else if (c.shape === 'circle') { ctx.beginPath(); ctx.arc(c.x, c.y, c.size * 0.55, 0, Math.PI * 2); ctx.fill(); }
+          else ctx.fillRect(c.x, c.y, c.size, c.size * 0.65);
+        }
+
+        // Floating Praises
+        for (let i = state.praises.length - 1; i >= 0; i--) {
+          const p = state.praises[i];
+          p.y -= 1.05; p.life--;
+          if (p.life <= 0) { state.praises.splice(i, 1); continue; }
+          const alpha = Math.min(1, p.life / 25);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = '900 clamp(24px, 5vw, 34px) Nunito, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#161c2a';
+          ctx.fillText(p.text, p.x + 2, p.y + 2);
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+      }
+
+      // ============================================================
+      // 7. CẬP NHẬT GIAO DIỆN & LUỒNG CHƠI
+      // ============================================================
+      function updateHUD() {
+        const inGame = !['AGE_SELECT', 'TOPIC_SELECT'].includes(state.mode);
+        hudTopic.classList.toggle('hidden', !inGame);
+        hudQ.classList.toggle('hidden', !inGame);
+        hudScore.classList.toggle('hidden', !inGame);
+        progressWrap.classList.toggle('hidden', !inGame);
+        btnMenu.classList.toggle('hidden', state.mode === 'AGE_SELECT');
+
+        if (inGame) {
+          const cleared = state.gates.filter(g => g.cleared).length;
+          hudTopic.textContent = `${state.topic.name} (${state.ageGroup}) • Ải ${state.stageNum}/${state.maxStages}`;
+          hudQ.textContent = `Câu ${Math.min(10, cleared + 1)}/10`;
+          hudScore.textContent = `Điểm: ${state.score} | ★${state.stars}`;
+          progressFill.style.width = `${(cleared / 10) * 100}%`;
+          progressFill.style.background = state.topic.color;
+        }
+      }
+
+      function renderTopics() {
+        topicTitle.textContent = `CHỌN LĨNH VỰC (7 MÔN) • ${state.ageGroup} TUỔI`;
+        topicGrid.innerHTML = '';
+        for (const t of TOPICS) {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'topic-card';
+          card.style.setProperty('--t-col', t.color);
+          card.style.setProperty('--t-dark', t.dark);
+          card.innerHTML = `
+            <div class="topic-badge">${t.icon}</div>
+            <div class="topic-name">${t.name}</div>
+            <div class="topic-desc">${t.desc}</div>
+            <div class="topic-meta">6 ải • 60 câu hỏi</div>
+          `;
+          card.addEventListener('click', () => {
+            SFX.play('click');
+            state.topic = t;
+            startStage(1);
+          });
+          topicGrid.appendChild(card);
+        }
+      }
+
+      function showScreen(mode) {
+        state.mode = mode;
+        screenAge.classList.toggle('hidden', mode !== 'AGE_SELECT');
+        screenTopic.classList.toggle('hidden', mode !== 'TOPIC_SELECT');
+        modalQuestion.classList.toggle('hidden', mode !== 'QUESTION' && mode !== 'RESULT_FX');
+        modalOverlay.classList.toggle('hidden', mode !== 'STAGE_CLEAR' && mode !== 'VICTORY');
+        updateHUD();
+      }
+
+      function startStage(stageNum) {
+        state.stageNum = stageNum;
+        state.turtle.x = 120;
+        state.camX = 0;
+        state.activeGate = null;
+        state.confetti = [];
+        state.praises = [];
+
+        const qs = buildStageQuestions(state.ageGroup, state.topic.id, stageNum, 10);
+        const spacing = Math.max(250, Math.min(320, W * 0.42));
+        state.gates = qs.map((q, i) => ({
+          x: 340 + i * spacing,
+          qIndex: i,
+          qData: q,
+          cleared: false,
+          openOffset: 0
+        }));
+        state.goalX = 340 + qs.length * spacing + 130;
+        showScreen('RUNNING');
+      }
+
+      function openQuestion(gate) {
+        state.activeGate = gate;
+        state.firstTry = true;
+        const q = gate.qData;
+
+        questionCard.style.setProperty('--card-col', state.topic.color);
+        questionCard.style.setProperty('--card-dark', state.topic.dark);
+        questionCard.classList.remove('shake');
+        qTag.textContent = `${state.topic.name} • Ải ${state.stageNum} • Câu ${gate.qIndex + 1}/10`;
+
+        if (q.visual) {
+          qVisual.innerHTML = getVisualSVG(q.visual);
+          qVisual.classList.remove('hidden');
+        } else {
+          qVisual.classList.add('hidden');
+        }
+
+        qText.textContent = q.q;
+        qFeedback.textContent = '';
+        qFeedback.className = 'q-feedback';
+
+        const cols = [
+          { col: '#2e8af2', dark: '#1858ae' },
+          { col: '#2cc660', dark: '#16883e' },
+          { col: '#ff8a24', dark: '#c4560e' }
+        ];
+
+        optionsList.innerHTML = '';
+        q.opts.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn';
+          btn.style.setProperty('--opt-col', cols[i].col);
+          btn.style.setProperty('--opt-dark', cols[i].dark);
+          btn.innerHTML = `<span class="opt-num">${i + 1}</span><span class="opt-label">${opt}</span>`;
+          btn.addEventListener('click', () => handleAnswer(i, btn));
+          optionsList.appendChild(btn);
+        });
+
+        SFX.play('click');
+        showScreen('QUESTION');
+      }
+
+      function handleAnswer(idx, btnEl) {
+        if (state.mode !== 'QUESTION' || !state.activeGate) return;
+        const q = state.activeGate.qData;
+
+        if (idx === q.ans) {
+          state.streak++;
+          const pts = state.firstTry ? (10 + (state.streak >= 3 ? 5 : 0)) : 5;
+          state.score += pts;
+          state.stars++;
+          state.turtle.happyTimer = 50;
+          state.fxTimer = 58;
+          SFX.play('correct');
+
+          btnEl.classList.add('correct');
+          qFeedback.textContent = pick([`TUYỆT VỜI! +${pts}đ ★`, `GIỎI LẮM! +${pts}đ ★`, `XUẤT SẮC! +${pts}đ ★`]);
+          qFeedback.className = 'q-feedback ok';
+          spawnConfetti(W / 2, H / 2 - 20, 56);
+          spawnPraise(W / 2, Math.max(120, H * 0.2), `+${pts}đ ★`, '#ffd22a');
+          showScreen('RESULT_FX');
+        } else {
+          state.firstTry = false;
+          state.streak = 0;
+          SFX.play('wrong');
+          btnEl.classList.add('wrong');
+          questionCard.classList.remove('shake');
+          void questionCard.offsetWidth;
+          questionCard.classList.add('shake');
+          qFeedback.textContent = 'Chưa đúng, bé thử lại nhé!';
+          qFeedback.className = 'q-feedback err';
+        }
+      }
+
+      function showOverlay(title, sub, borderCol, primaryText, onPrimary) {
+        resultPanel.style.borderColor = borderCol;
+        ovTitle.textContent = title;
+        ovTitle.style.color = borderCol;
+        ovSub.textContent = sub;
+        ovPrimaryBtn.textContent = primaryText;
+        ovPrimaryBtn.onclick = () => {
+          SFX.play('click');
+          onPrimary();
+        };
+      }
+
+      // ============================================================
+      // 8. VÒNG LẶP GAME (GAME LOOP)
+      // ============================================================
+      function tick(now) {
+        if (state.mode === 'RESULT_FX') {
+          state.fxTimer--;
+          if (state.fxTimer <= 0) {
+            if (state.activeGate) {
+              state.activeGate.cleared = true;
+              state.activeGate = null;
+            }
+            SFX.play('gate');
+            showScreen('RUNNING');
+          }
+        } else if (state.mode === 'RUNNING') {
+          let blocked = false;
+          for (const g of state.gates) {
+            if (!g.cleared && Math.abs(state.turtle.x - g.x) < 58) {
+              blocked = true;
+              openQuestion(g);
+              break;
+            }
+          }
+          if (!blocked) {
+            state.turtle.x += state.turtle.speed;
+          }
+          const anchor = Math.min(240, W * 0.26);
+          const targetCam = Math.max(0, state.turtle.x - anchor);
+          state.camX += (targetCam - state.camX) * 0.14;
+
+          if (state.turtle.x >= state.goalX) {
+            SFX.play('win');
+            spawnConfetti(W / 2, H * 0.35, 92);
+            if (state.stageNum < state.maxStages) {
+              showOverlay(
+                `HOÀN THÀNH ẢI ${state.stageNum}/6!`,
+                `Điểm hiện tại: ${state.score}  |  Ngôi sao: ${state.stars} ★`,
+                '#c4560e',
+                `VÀO ẢI ${state.stageNum + 1}`,
+                () => startStage(state.stageNum + 1)
+              );
+              showScreen('STAGE_CLEAR');
+            } else {
+              showOverlay(
+                `PHÁ ĐẢO ${state.topic.name.toUpperCase()}!`,
+                `Tổng điểm: ${state.score}  |  Tổng sao: ${state.stars} ★`,
+                '#1858ae',
+                'CHỌN LĨNH VỰC KHÁC',
+                () => showScreen('TOPIC_SELECT')
+              );
+              showScreen('VICTORY');
+            }
+          }
+        }
+
+        renderCanvas(now);
+        requestAnimationFrame(tick);
+      }
+
+      // ============================================================
+      // 9. SỰ KIỆN CHẠM / CLICK / BÀN PHÍM
+      // ============================================================
+      document.querySelectorAll('.age-card').forEach(card => {
+        card.addEventListener('click', () => {
+          SFX.ensureCtx();
+          SFX.play('click');
+          state.ageGroup = card.dataset.age;
+          state.score = 0;
+          state.stars = 0;
+          renderTopics();
+          showScreen('TOPIC_SELECT');
+        });
+      });
+
+      btnBackAge.addEventListener('click', () => {
+        SFX.play('click');
+        showScreen('AGE_SELECT');
+      });
+
+      btnMenu.addEventListener('click', () => {
+        SFX.play('click');
+        showScreen('AGE_SELECT');
+      });
+
+      ovMenuBtn.addEventListener('click', () => {
+        SFX.play('click');
+        showScreen('AGE_SELECT');
+      });
+
+      btnSound.addEventListener('click', () => {
+        SFX.enabled = !SFX.enabled;
+        btnSound.textContent = SFX.enabled ? 'LOA' : 'TẮT';
+        btnSound.className = 'pill-btn ' + (SFX.enabled ? 'green' : 'gray');
+        if (SFX.enabled) SFX.play('click');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (state.mode === 'QUESTION') {
+          const btns = optionsList.querySelectorAll('.opt-btn');
+          if (e.key === '1' && btns[0]) btns[0].click();
+          else if (e.key === '2' && btns[1]) btns[1].click();
+          else if (e.key === '3' && btns[2]) btns[2].click();
+        } else if (state.mode === 'STAGE_CLEAR' || state.mode === 'VICTORY') {
+          if (e.key === 'Enter') ovPrimaryBtn.click();
+        }
+      });
+
+      // Start
+      showScreen('AGE_SELECT');
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
